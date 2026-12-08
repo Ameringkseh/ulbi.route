@@ -39,10 +39,10 @@ android {
 
     signingConfigs {
         create("release") {
-            val keystorePath = System.getenv("KEYSTORE_PATH") ?: "release.keystore"
-            val keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
-            val keyAlias = System.getenv("KEY_ALIAS") ?: ""
-            val keyPassword = System.getenv("KEY_PASSWORD") ?: ""
+            val keystorePath = System.getenv("KEYSTORE_PATH").orEmpty().ifBlank { "release.keystore" }
+            val keystorePassword = System.getenv("KEYSTORE_PASSWORD").orEmpty()
+            val keyAlias = System.getenv("KEY_ALIAS").orEmpty()
+            val keyPassword = System.getenv("KEY_PASSWORD").orEmpty()
 
             val keystoreFile = file(keystorePath)
             if (keystoreFile.exists() && keystorePassword.isNotEmpty()) {
@@ -61,7 +61,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            val releaseKeystore = file(System.getenv("KEYSTORE_PATH") ?: "release.keystore")
+            val releaseKeystore = file(System.getenv("KEYSTORE_PATH").orEmpty().ifBlank { "release.keystore" })
             signingConfig = if (releaseKeystore.exists() && !System.getenv("KEYSTORE_PASSWORD").isNullOrEmpty()) {
                 signingConfigs.getByName("release")
             } else {
