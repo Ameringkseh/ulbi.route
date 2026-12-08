@@ -14,13 +14,18 @@
     <script type="module" src="app.js"></script>
 </head>
 <body>
-    <header class="topbar">
-        <h1>Rute Kampus ULBI</h1>
-        <p>Rute jalan kaki terpendek antar gedung, dihitung di browser dari data GeoJSON</p>
-    </header>
-
     <main class="layout">
-        <aside class="panel">
+        <div id="map" class="peta" role="application" aria-label="Peta kampus ULBI"></div>
+
+        <aside class="panel" aria-label="Kontrol rute kampus ULBI">
+            <header class="sheet-header">
+                <div>
+                    <h1>Rute Kampus ULBI</h1>
+                    <p>Rute jalan kaki terpendek antar gedung</p>
+                </div>
+                <a class="nav-pill" href="vmt.html">Globe VMT &rarr;</a>
+            </header>
+
             <section class="blok">
                 <label class="judul-blok" for="asal">Titik berangkat</label>
                 <select id="asal" class="kontrol" disabled>
@@ -34,7 +39,7 @@
                     <option value="">Memuat data...</option>
                 </select>
 
-                <p class="petunjuk">Atau klik peta untuk menaruh pin, lalu geser pin untuk mengubah titik.</p>
+                <p class="petunjuk">Klik peta untuk menaruh pin, lalu geser pin untuk mengubah titik.</p>
                 <button id="reset" class="tombol tombol-garis" type="button">Reset</button>
             </section>
 
@@ -64,22 +69,19 @@
                     <option value="vmt">VMT Kampus ULBI (XYZ z14-z21)</option>
                     <option value="kosong">Tanpa peta dasar</option>
                 </select>
-                <p class="petunjuk"><a href="vmt.html">Buka Viewer MapLibre GL (Vector .pbf &amp; Raster .png) &rarr;</a></p>
 
                 <ul class="legenda">
-                    <li><i class="sw sw-gedung"></i>Gedung dan fasilitas</li>
-                    <li><i class="sw sw-belum"></i>Belum bernama</li>
-                    <li><i class="sw sw-kanopi"></i>Jalur kanopi</li>
-                    <li><i class="sw sw-jalan"></i>Jaringan jalan</li>
-                    <li><i class="sw sw-rute"></i>Rute terpilih</li>
+                    <li><i class="sw sw-gedung" aria-hidden="true"></i>Gedung &amp; fasilitas</li>
+                    <li><i class="sw sw-belum" aria-hidden="true"></i>Belum bernama</li>
+                    <li><i class="sw sw-kanopi" aria-hidden="true"></i>Jalur kanopi</li>
+                    <li><i class="sw sw-jalan" aria-hidden="true"></i>Jaringan jalan</li>
+                    <li><i class="sw sw-rute" aria-hidden="true"></i>Rute terpilih</li>
                 </ul>
             </section>
 
             <p id="status" class="catatan">Memuat data...</p>
-            <p class="catatan">Jaringan jalan berstatus <strong>estimasi</strong>: dibuat otomatis dari ruang kosong di antara gedung, bukan hasil survei. Bandingkan dengan citra satelit sebelum dipakai sebagai acuan.</p>
+            <p class="catatan">Jaringan jalan berstatus <strong>estimasi</strong> dari ruang kosong antar gedung. Bandingkan dengan citra satelit sebelum dipakai sebagai acuan.</p>
         </aside>
-
-        <div id="map" class="peta" role="application" aria-label="Peta kampus ULBI"></div>
     </main>
 </body>
 </html>

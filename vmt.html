@@ -3,81 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VMT Kampus ULBI | MapLibre GL</title>
-    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-    <style>
-        * { box-sizing: border-box; }
-        html, body, #map { margin: 0; height: 100%; font-family: system-ui, -apple-system, sans-serif; }
-        #panel {
-            position: absolute;
-            top: 12px;
-            left: 12px;
-            z-index: 2;
-            background: #ffffff;
-            padding: 10px 14px;
-            border-radius: 10px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
-            font-size: 13px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            max-width: 300px;
-        }
-        .judul { font-weight: 700; color: #0f172a; }
-        .baris { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-        .btn {
-            border: 1px solid #cbd5e1;
-            background: #f8fafc;
-            color: #1e293b;
-            padding: 5px 10px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .btn.aktif {
-            background: #2563eb;
-            border-color: #2563eb;
-            color: #ffffff;
-        }
-        .zxy { color: #475569; font-size: 12px; }
-        .link-rute {
-            color: #2563eb;
-            text-decoration: none;
-            font-size: 12px;
-            font-weight: 600;
-        }
-        .link-rute:hover { text-decoration: underline; }
-    </style>
+    <title>Inspektor Tile VMT | ulbi.route</title>
+    <meta name="description" content="Viewer piramida Vector Tile (.pbf) dan Raster Tile (.png) Kampus ULBI dengan proyeksi Globe 3D MapLibre GL.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%90%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.8.0/dist/maplibre-gl.css">
+    <link rel="stylesheet" href="vmt.css">
 </head>
 <body>
-    <div id="map"></div>
-    <div id="panel">
-        <div class="judul">VMT Kampus ULBI (MapLibre GL)</div>
-        <div class="baris">
-            <button id="btnVector" class="btn aktif" type="button">Vector (.pbf)</button>
-            <button id="btnRaster" class="btn" type="button">Raster (.png)</button>
+    <main class="layout">
+        <div class="peta-wrap">
+            <div id="map" role="application" aria-label="Peta interaktif VMT Kampus ULBI"></div>
         </div>
-        <div class="zxy">Tile z/x/y: <b id="zxy">-</b></div>
-        <a class="link-rute" href="index.html">&larr; Kembali ke Rute Kampus (CrootJS)</a>
-    </div>
 
-    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+        <aside class="panel" aria-label="Kontrol dan telemetri peta tile">
+            <header class="sheet-header">
+                <div>
+                    <h1>VMT Kampus ULBI</h1>
+                    <p>Vector (.pbf) &amp; Raster (.png) &middot; Globe 3D</p>
+                </div>
+                <a class="nav-pill" href="index.html">&larr; Rute</a>
+            </header>
+
+            <section class="blok">
+                <h2 class="judul-blok">Sumber Tile &amp; Peta Dasar</h2>
+
+                <span class="label-kontrol">Format Tile Kampus</span>
+                <div class="segmen" role="group" aria-label="Pilih format tile">
+                    <button id="btnVector" class="btn-segmen" type="button" aria-pressed="true">Vector (.pbf)</button>
+                    <button id="btnRaster" class="btn-segmen" type="button" aria-pressed="false">Raster (.png)</button>
+                </div>
+
+                <label class="label-kontrol" for="basemap">Peta Dasar Dunia</label>
+                <select id="basemap" class="kontrol">
+                    <option value="osm" selected>OpenStreetMap (Lengkap)</option>
+                    <option value="satelit">Citra Satelit (Esri)</option>
+                    <option value="polos">Polos (Hanya Kampus ULBI)</option>
+                </select>
+
+                <div class="aksi-kamera">
+                    <button id="btnUlbi" class="tombol" type="button">Fokus ULBI</button>
+                    <button id="btnGlobe" class="tombol tombol-garis" type="button">Lihat Globe</button>
+                </div>
+            </section>
+
+            <section class="blok">
+                <h2 class="judul-blok">Telemetri Piramida XYZ</h2>
+                <dl class="telemetri">
+                    <dt>Koordinat Tile</dt>
+                    <dd id="zxy">17 / 104703 / 68044</dd>
+                    <dt>Zoom Aktif</dt>
+                    <dd id="zoomVal">17.0</dd>
+                    <dt>Format Aktif</dt>
+                    <dd id="formatVal">MVT (.pbf)</dd>
+                </dl>
+                <div id="tileUrl" class="tile-url" aria-label="Endpoint tile aktif">vmt/17/104703/68044.pbf</div>
+                <button id="btnSalin" class="tombol tombol-garis" type="button" style="width:100%">Salin URL Tile</button>
+                <p id="statusSalin" class="status-salin" aria-live="polite"></p>
+            </section>
+
+            <section class="blok">
+                <h2 class="judul-blok">Legenda Kampus</h2>
+                <ul class="legenda">
+                    <li><i class="sw sw-gedung" aria-hidden="true"></i>Gedung &amp; Fasilitas</li>
+                    <li><i class="sw sw-jalan" aria-hidden="true"></i>Jaringan Jalan</li>
+                    <li><i class="sw sw-kanopi" aria-hidden="true"></i>Jalur Kanopi</li>
+                    <li><i class="sw sw-pintu" aria-hidden="true"></i>Titik Pintu</li>
+                </ul>
+            </section>
+        </aside>
+    </main>
+
+    <script src="https://unpkg.com/maplibre-gl@5.8.0/dist/maplibre-gl.js"></script>
     <script>
         const BASE = window.location.href.replace(/\/[^/]*$/, "");
         const CENTER = [107.5759695, -6.8733285];
         const VECTOR_BOUNDS = [107.574767, -6.874741, 107.577172, -6.871916];
         const RASTER_BOUNDS = [107.572967, -6.876541, 107.578972, -6.870116];
 
+        let activeMode = "vector";
+        let currentTileUrl = `${BASE}/vmt/17/104703/68044.pbf`;
+
         const map = new maplibregl.Map({
             container: "map",
             center: CENTER,
             zoom: 17,
-            minZoom: 14,
+            minZoom: 0,
             maxZoom: 21,
             style: {
                 version: 8,
                 sources: {
+                    osm: {
+                        type: "raster",
+                        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+                        tileSize: 256,
+                        maxzoom: 19,
+                        attribution: "© OpenStreetMap contributors",
+                    },
+                    satelit: {
+                        type: "raster",
+                        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+                        tileSize: 256,
+                        maxzoom: 19,
+                        attribution: "© Esri, Maxar, Earthstar Geographics",
+                    },
                     ulbi_vector: {
                         type: "vector",
                         tiles: [`${BASE}/vmt/{z}/{x}/{y}.pbf`],
@@ -95,12 +123,15 @@
                     },
                 },
                 layers: [
-                    { id: "bg", type: "background", paint: { "background-color": "#f4f6f9" } },
+                    { id: "bg", type: "background", paint: { "background-color": "#07131a" } },
+                    { id: "osm-layer", type: "raster", source: "osm", layout: { visibility: "visible" } },
+                    { id: "satelit-layer", type: "raster", source: "satelit", layout: { visibility: "none" } },
                     {
                         id: "raster-layer",
                         type: "raster",
                         source: "ulbi_raster",
                         layout: { visibility: "none" },
+                        paint: { "raster-opacity": 0.9 },
                     },
                     {
                         id: "bangunan-fill",
@@ -109,7 +140,7 @@
                         "source-layer": "bangunan",
                         paint: {
                             "fill-color": ["coalesce", ["get", "fill"], "#c9a24b"],
-                            "fill-opacity": 0.75,
+                            "fill-opacity": 0.82,
                         },
                     },
                     {
@@ -138,7 +169,7 @@
                         type: "line",
                         source: "ulbi_vector",
                         "source-layer": "kanopi",
-                        paint: { "line-color": "#3fb8af", "line-width": 4 },
+                        paint: { "line-color": "#0d9488", "line-width": 4 },
                     },
                     {
                         id: "pintu-circle",
@@ -157,6 +188,20 @@
             },
         });
 
+        map.on("style.load", () => {
+            map.setProjection({ type: "globe" });
+            map.setSky({
+                "atmosphere-blend": [
+                    "interpolate",
+                    ["linear"],
+                    ["zoom"],
+                    0, 1,
+                    5, 1,
+                    7, 0,
+                ],
+            });
+        });
+
         map.addControl(new maplibregl.NavigationControl());
         map.addControl(new maplibregl.ScaleControl({ unit: "metric" }));
 
@@ -170,9 +215,11 @@
         ];
 
         function setMode(mode) {
+            activeMode = mode;
             const isVector = mode === "vector";
-            document.getElementById("btnVector").classList.toggle("aktif", isVector);
-            document.getElementById("btnRaster").classList.toggle("aktif", !isVector);
+            document.getElementById("btnVector").setAttribute("aria-pressed", String(isVector));
+            document.getElementById("btnRaster").setAttribute("aria-pressed", String(!isVector));
+            document.getElementById("formatVal").textContent = isVector ? "MVT (.pbf)" : "Raster (.png)";
             map.setLayoutProperty("raster-layer", "visibility", isVector ? "none" : "visible");
             VECTOR_LAYERS.forEach((id) => {
                 map.setLayoutProperty(id, "visibility", isVector ? "visible" : "none");
@@ -181,14 +228,39 @@
                 popup.remove();
                 popup = null;
             }
+            updateZXY();
+        }
+
+        function setBasemap(val) {
+            map.setLayoutProperty("osm-layer", "visibility", val === "osm" ? "visible" : "none");
+            map.setLayoutProperty("satelit-layer", "visibility", val === "satelit" ? "visible" : "none");
+            map.setPaintProperty("bg", "background-color", val === "polos" ? "#dce6f2" : "#07131a");
+            map.setPaintProperty("raster-layer", "raster-opacity", val === "polos" ? 1 : 0.9);
         }
 
         document.getElementById("btnVector").addEventListener("click", () => setMode("vector"));
         document.getElementById("btnRaster").addEventListener("click", () => setMode("raster"));
+        document.getElementById("basemap").addEventListener("change", (e) => setBasemap(e.target.value));
+        document.getElementById("btnUlbi").addEventListener("click", () => {
+            map.flyTo({ center: CENTER, zoom: 17, pitch: 0, bearing: 0 });
+        });
+        document.getElementById("btnGlobe").addEventListener("click", () => {
+            map.flyTo({ center: CENTER, zoom: 1.5, pitch: 0, bearing: 0 });
+        });
+        document.getElementById("btnSalin").addEventListener("click", async () => {
+            const statusEl = document.getElementById("statusSalin");
+            try {
+                await navigator.clipboard.writeText(currentTileUrl);
+                statusEl.textContent = "URL tile disalin ke clipboard.";
+            } catch {
+                statusEl.textContent = "Salin manual dari kotak URL di atas.";
+            }
+        });
 
         const CLICK_LAYERS = ["bangunan-fill", "pintu-circle"];
         let popup = null;
         map.on("click", (e) => {
+            if (activeMode !== "vector") return;
             const features = map.queryRenderedFeatures(e.point, { layers: CLICK_LAYERS });
             if (!features.length) return;
             const p = features[0].properties || {};
@@ -222,18 +294,24 @@
 
         function lonLat2Tile(lng, lat, z) {
             const n = 2 ** z;
-            const rad = (lat * Math.PI) / 180;
+            const clampedLat = Math.max(-85.0511, Math.min(85.0511, lat));
+            const rad = (clampedLat * Math.PI) / 180;
             return [
-                Math.floor(((lng + 180) / 360) * n),
-                Math.floor(((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n),
+                Math.max(0, Math.min(n - 1, Math.floor(((lng + 180) / 360) * n))),
+                Math.max(0, Math.min(n - 1, Math.floor(((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n))),
             ];
         }
 
         function updateZXY() {
             const c = map.getCenter();
-            const z = Math.floor(map.getZoom());
+            const rawZoom = map.getZoom();
+            const z = Math.max(0, Math.floor(rawZoom));
             const [x, y] = lonLat2Tile(c.lng, c.lat, z);
-            document.getElementById("zxy").textContent = `${z}/${x}/${y}`;
+            document.getElementById("zxy").textContent = `${z} / ${x} / ${y}`;
+            document.getElementById("zoomVal").textContent = rawZoom.toFixed(1);
+            const rel = activeMode === "vector" ? `vmt/${z}/${x}/${y}.pbf` : `tiles/${z}/${x}/${y}.png`;
+            currentTileUrl = `${BASE}/${rel}`;
+            document.getElementById("tileUrl").textContent = rel;
         }
 
         map.on("move", updateZXY);
