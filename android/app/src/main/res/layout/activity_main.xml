@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark">
@@ -10,16 +11,17 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Top Floating Header & Basemap Switcher -->
+    <!-- Top Floating Liquid Glass Header & Basemap Switcher -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/topGlassCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="12dp"
         app:cardBackgroundColor="@color/surface_dark"
-        app:cardCornerRadius="18dp"
-        app:cardElevation="6dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="8dp"
         app:strokeColor="@color/surface_border"
         app:strokeWidth="1dp">
 
@@ -42,6 +44,7 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvAppTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/app_name"
@@ -50,25 +53,56 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/tvAppSubtitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/subtitle"
                         android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnFocusUlbi"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="36dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
-                    android:paddingHorizontal="12dp"
+                    android:paddingHorizontal="10dp"
                     android:text="@string/btn_focus_ulbi"
                     android:textColor="@color/accent_cyan"
-                    android:textSize="12sp"
+                    android:textSize="11sp"
+                    app:strokeColor="@color/surface_border" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGlobe"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="@string/btn_globe"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp"
+                    app:strokeColor="@color/surface_border" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTheme"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="10dp"
+                    android:text="@string/btn_theme_light"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp"
                     app:strokeColor="@color/surface_border" />
             </LinearLayout>
 
@@ -136,8 +170,9 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Bottom Routing Panel -->
+    <!-- Bottom Liquid Glass Routing Panel -->
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/bottomGlassCard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
@@ -145,8 +180,8 @@
         android:layout_marginEnd="12dp"
         android:layout_marginBottom="12dp"
         app:cardBackgroundColor="@color/surface_dark"
-        app:cardCornerRadius="20dp"
-        app:cardElevation="8dp"
+        app:cardCornerRadius="22dp"
+        app:cardElevation="10dp"
         app:strokeColor="@color/surface_border"
         app:strokeWidth="1dp">
 

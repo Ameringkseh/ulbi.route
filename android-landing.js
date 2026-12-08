@@ -1,5 +1,8 @@
 import { getJSON } from "https://cdn.jsdelivr.net/gh/crootjs/lib@0.0.40/api.min.js";
 import { setInner, setInnerText } from "https://cdn.jsdelivr.net/gh/crootjs/lib@0.0.40/element.min.js";
+import { initThemeToggle } from "./theme-toggle.js";
+
+initThemeToggle("themeToggle");
 
 const REPO = "Ameringkseh/ulbi.route";
 

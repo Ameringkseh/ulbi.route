@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <script>
+        try {
+            document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+        } catch {}
+    </script>
     <title>Rute Kampus ULBI | CrootJS</title>
     <meta name="description" content="Cari rute jalan kaki terpendek antar gedung di kampus ULBI. Dihitung langsung di browser dari data GeoJSON dengan CrootJS.">
     <meta name="keywords" content="ULBI, rute kampus, GeoJSON, CrootJS, peta, geospasial">
@@ -23,9 +29,10 @@
                     <h1>Rute Kampus ULBI</h1>
                     <p>Rute jalan kaki terpendek antar gedung</p>
                 </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
                     <a class="nav-pill" href="vmt.html">Globe VMT &rarr;</a>
                     <a class="nav-pill" href="android.html">APK Android &rarr;</a>
+                    <button id="themeToggle" class="nav-pill" type="button" aria-label="Ganti tema gelap atau terang">Tema</button>
                 </div>
             </header>
 

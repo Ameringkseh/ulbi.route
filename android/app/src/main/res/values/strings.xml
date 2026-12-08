@@ -7,7 +7,10 @@
     <string name="hint_select_building">Pilih gedung atau fasilitas...</string>
     <string name="btn_swap">Tukar</string>
     <string name="btn_reset">Reset</string>
-    <string name="btn_focus_ulbi">Fokus ULBI</string>
+    <string name="btn_focus_ulbi">ULBI</string>
+    <string name="btn_globe">Globe</string>
+    <string name="btn_theme_light">Terang</string>
+    <string name="btn_theme_dark">Gelap</string>
     <string name="layer_vmt_vector">Vector</string>
     <string name="layer_vmt_raster">Raster</string>
     <string name="layer_osm">OSM</string>

@@ -1,14 +1,55 @@
 :root {
-    --ink: #ffffff;
-    --muted: #c8ccd4;
-    --glass: rgba(10, 11, 14, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.24);
-    --surface: rgba(255, 255, 255, 0.06);
-    --surface-hover: rgba(255, 255, 255, 0.12);
-    --line: rgba(255, 255, 255, 0.14);
+    color-scheme: light dark;
+    --ink: #0f172a;
+    --muted: #475569;
+    --canvas: #eef3f7;
+    --glass: rgba(248, 250, 252, 0.84);
+    --glass-border: rgba(15, 23, 42, 0.14);
+    --surface: rgba(15, 23, 42, 0.05);
+    --surface-hover: rgba(15, 23, 42, 0.10);
+    --line: rgba(15, 23, 42, 0.14);
+    --focus-ring: #0284c7;
     --emas: #c9a24b;
-    --teal: #3fb8af;
+    --teal: #0f766e;
     --jalan: #e76f51;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --ink: #ffffff;
+        --muted: #c8ccd4;
+        --canvas: #0a0b0e;
+        --glass: rgba(10, 11, 14, 0.72);
+        --glass-border: rgba(255, 255, 255, 0.24);
+        --surface: rgba(255, 255, 255, 0.06);
+        --surface-hover: rgba(255, 255, 255, 0.12);
+        --line: rgba(255, 255, 255, 0.14);
+        --focus-ring: #ffffff;
+        --teal: #3fb8af;
+    }
+}
+
+@supports (color: light-dark(white, black)) {
+    :root {
+        --ink: light-dark(#0f172a, #ffffff);
+        --muted: light-dark(#475569, #c8ccd4);
+        --canvas: light-dark(#eef3f7, #0a0b0e);
+        --glass: light-dark(rgba(248, 250, 252, 0.84), rgba(10, 11, 14, 0.72));
+        --glass-border: light-dark(rgba(15, 23, 42, 0.14), rgba(255, 255, 255, 0.24));
+        --surface: light-dark(rgba(15, 23, 42, 0.05), rgba(255, 255, 255, 0.06));
+        --surface-hover: light-dark(rgba(15, 23, 42, 0.10), rgba(255, 255, 255, 0.12));
+        --line: light-dark(rgba(15, 23, 42, 0.14), rgba(255, 255, 255, 0.14));
+        --focus-ring: light-dark(#0284c7, #ffffff);
+        --teal: light-dark(#0f766e, #3fb8af);
+    }
 }
 
 * {
@@ -19,7 +60,7 @@ html,
 body {
     height: 100%;
     margin: 0;
-    background: #0a0b0e;
+    background: var(--canvas);
     color: var(--ink);
     font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -34,7 +75,7 @@ select {
 a:focus-visible,
 button:focus-visible,
 select:focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
 }
 
@@ -57,7 +98,7 @@ select:focus-visible {
     height: 100%;
 }
 
-/* Single dark smoked Liquid Glass floating sheet (dose-capped to 1 container) */
+/* Single adaptive Liquid Glass floating sheet (dose-capped to 1 container) */
 .panel {
     position: absolute;
     top: 16px;
@@ -72,7 +113,7 @@ select:focus-visible {
     backdrop-filter: blur(24px) saturate(160%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     border: 1px solid var(--glass-border);
-    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .sheet-header {

@@ -12,6 +12,7 @@ import { onClick, onChange, getValue, setInnerText }
     from "https://cdn.jsdelivr.net/gh/crootjs/lib@0.0.16/element.min.js";
 import { toastWarning, toastError, toastInfo }
     from "https://cdn.jsdelivr.net/gh/crootjs/lib@0.0.16/toast.min.js";
+import { initThemeToggle } from "./theme-toggle.js";
 
 const DATA_URL = "data/ulbi_lengkap.geojson";
 const PETA_ID = "map";
@@ -287,6 +288,7 @@ getGeoJSON(DATA_URL, ({ status, data: fc }) => {
     isiDropdown();
     pasangEvent();
     bangunPeta(petaAktif);
+    initThemeToggle("themeToggle");
     setInnerText(
         "status",
         `${Object.keys(pintu).length} gedung dan fasilitas, ${data.jalan.features.length} ruas jalan (${fmtJarak(data.jalan.features.reduce((s, f) => s + f.properties.panjang_m, 0))}).`

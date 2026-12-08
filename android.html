@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark";
+    } catch {}
+  </script>
   <title>ULBI Route Android — MapLibre Native &amp; CrootJS</title>
   <meta name="description" content="Aplikasi Android navigasi rute jalan kaki terpendek di kampus ULBI menggunakan MapLibre Native SDK, VMT tile, dan GeoJSON.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
@@ -24,6 +30,7 @@
         <a href="#fitur">Fitur</a>
         <a href="#unduh">Unduh APK</a>
         <a href="https://github.com/Ameringkseh/ulbi.route" target="_blank" rel="noopener">GitHub</a>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Ganti tema gelap atau terang">Tema</button>
       </div>
     </div>
   </nav>
