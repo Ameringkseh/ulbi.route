@@ -9,6 +9,10 @@ atau library peta lain. Rute dihitung langsung di browser dari data GeoJSON.
 ```
 index.html              halaman utama rute kampus (CrootJS)
 vmt.html                viewer MapLibre GL (opsi Vector .pbf & Raster .png)
+android.html            landing page aplikasi Android (CrootJS)
+android-landing.js      pengambil info rilis APK terbaru via CrootJS api.min.js
+android/                proyek Android native (Kotlin + MapLibre Native SDK)
+.github/workflows/release.yml   workflow auto-tag semver, build APK/AAB & release
 style.css               tampilan
 app.js                  logika peta dan rute (ES module)
 data/ulbi_lengkap.geojson   gedung, kanopi, jaringan jalan, dan pintu gedung

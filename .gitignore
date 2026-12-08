@@ -6,6 +6,12 @@ node_modules/
 dist/
 build/
 coverage/
+android/.gradle/
+android/**/build/
+android/local.properties
+*.keystore
+*.jks
+release-artifacts/
 *.log
 .DS_Store
 Thumbs.db

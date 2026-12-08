@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ULBI Route Android — MapLibre Native &amp; CrootJS</title>
+  <meta name="description" content="Aplikasi Android navigasi rute jalan kaki terpendek di kampus ULBI menggunakan MapLibre Native SDK, VMT tile, dan GeoJSON.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="android-landing.css">
+  <link rel="modulepreload" href="android-landing.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/crootjs/lib@0.0.40/api.min.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/crootjs/lib@0.0.40/storage.min.js">
+  <link rel="modulepreload" href="https://cdn.jsdelivr.net/gh/crootjs/lib@0.0.40/element.min.js">
+</head>
+<body>
+  <nav class="nav" aria-label="Navigasi utama">
+    <div class="nav-inner">
+      <a href="android.html" class="nav-brand">
+        <span class="nav-dot" aria-hidden="true"></span> ulbi.route
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Peta Web</a>
+        <a href="vmt.html">Globe VMT</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#unduh">Unduh APK</a>
+        <a href="https://github.com/Ameringkseh/ulbi.route" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-content">
+      <p class="hero-badge">Native Kotlin · MapLibre Native SDK · CrootJS</p>
+      <h1>Navigasi Kampus ULBI<br>langsung dari genggaman.</h1>
+      <p class="hero-sub">
+        Aplikasi Android untuk mencari rute jalan kaki terpendek antar gedung di kampus ULBI.
+        Ditenagai MapLibre Native, piramida Vector &amp; Raster Tile (VMT), dan algoritma Dijkstra offline-ready.
+      </p>
+      <div class="hero-actions">
+        <a href="#unduh" class="btn btn-primary">Unduh APK</a>
+        <a href="https://github.com/Ameringkseh/ulbi.route" class="btn btn-ghost" target="_blank" rel="noopener">Lihat Source</a>
+      </div>
+    </div>
+
+    <div class="hero-preview" aria-label="Ringkasan spesifikasi aplikasi">
+      <div class="preview-bar">
+        <span class="dot red"></span>
+        <span class="dot yellow"></span>
+        <span class="dot green"></span>
+        <span class="preview-title">id.ac.ulbi.route — MapLibre Native</span>
+      </div>
+      <div class="preview-body">
+        <p><span class="p-key">SDK</span> <span class="p-val">org.maplibre.gl:android-sdk:13.7.1</span></p>
+        <p><span class="p-key">Engine</span> <span class="p-val">Dijkstra GeoJSON Shortest Path</span></p>
+        <p><span class="p-key">Tiles</span> <span class="p-val">VMT Vector (.pbf) &amp; Raster (.png) z0–21</span></p>
+        <p><span class="p-key">Basemap</span> <span class="p-val">OpenStreetMap · Esri Satellite</span></p>
+        <p><span class="p-key">CI/CD</span> <span class="p-val">GitHub Actions Auto-Tag &amp; Release APK</span></p>
+      </div>
+    </div>
+  </header>
+
+  <section class="features" id="fitur">
+    <h2>Dirancang untuk Kampus ULBI</h2>
+    <div class="features-grid">
+      <article class="feat">
+        <h3>MapLibre Native</h3>
+        <p>Rendering peta vektor dan raster berkecepatan tinggi secara native di Android tanpa WebView.</p>
+      </article>
+      <article class="feat">
+        <h3>Rute Dijkstra Offline</h3>
+        <p>Data GeoJSON gedung, pintu, kanopi, dan jaringan jalan dibundel langsung di APK sehingga perhitungan rute instan.</p>
+      </article>
+      <article class="feat">
+        <h3>VMT Vector &amp; Raster</h3>
+        <p>Terhubung ke endpoint piramida tile XYZ <code>vmt/{z}/{x}/{y}.pbf</code> dan <code>tiles/{z}/{x}/{y}.png</code>.</p>
+      </article>
+      <article class="feat">
+        <h3>Tap Peta &amp; Dropdown</h3>
+        <p>Pilih gedung asal dan tujuan dari daftar atau ketuk langsung di peta untuk menghitung jarak dan waktu jalan kaki.</p>
+      </article>
+      <article class="feat">
+        <h3>Auto-Build Release</h3>
+        <p>Setiap push ke branch utama otomatis memberi tag semver dan merilis file APK &amp; AAB terbaru di GitHub Releases.</p>
+      </article>
+      <article class="feat">
+        <h3>Landing Page CrootJS</h3>
+        <p>Halaman ini menggunakan modul CrootJS (<code>api.min.js</code> &amp; <code>element.min.js</code>) dengan cache rilis GitHub.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="download" id="unduh">
+    <h2>Unduh ULBI Route</h2>
+    <p class="dl-sub">Ambil rilis APK terbaru langsung dari GitHub Releases.</p>
+
+    <div class="dl-cards">
+      <a class="dl-card" id="dl-apk" href="https://github.com/Ameringkseh/ulbi.route/releases/latest/download/ulbi-route.apk">
+        <span class="dl-info">
+          <strong>APK (Android)</strong>
+          <small id="dl-apk-info">Instal langsung di perangkat</small>
+        </span>
+        <span class="dl-arrow" aria-hidden="true">&darr;</span>
+      </a>
+      <a class="dl-card" id="dl-aab" href="https://github.com/Ameringkseh/ulbi.route/releases/latest/download/ulbi-route.aab">
+        <span class="dl-info">
+          <strong>AAB (App Bundle)</strong>
+          <small id="dl-aab-info">Paket rilis Play Store</small>
+        </span>
+        <span class="dl-arrow" aria-hidden="true">&darr;</span>
+      </a>
+    </div>
+
+    <p class="dl-version" id="dl-version">Memuat informasi rilis terbaru...</p>
+  </section>
+
+  <footer class="footer">
+    <p>
+      ULBI Route &middot;
+      <a href="index.html">Peta Rute Web</a> &middot;
+      <a href="vmt.html">Inspektor Globe VMT</a> &middot;
+      <a href="https://github.com/Ameringkseh/ulbi.route/releases" target="_blank" rel="noopener">Semua Rilis</a>
+    </p>
+  </footer>
+
+  <script type="module" src="android-landing.js"></script>
+</body>
+</html>
