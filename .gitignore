@@ -12,6 +12,9 @@ android/local.properties
 *.keystore
 *.jks
 release-artifacts/
+Presentasi_VMT_ulbi_route.pdf
+Presentasi_VMT_ulbi_route.pptx
+scripts/build-ppt.mjs
 *.log
 .DS_Store
 Thumbs.db
