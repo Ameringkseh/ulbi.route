@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VMT Kampus ULBI | MapLibre GL</title>
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+    <style>
+        * { box-sizing: border-box; }
+        html, body, #map { margin: 0; height: 100%; font-family: system-ui, -apple-system, sans-serif; }
+        #panel {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 2;
+            background: #ffffff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.16);
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 300px;
+        }
+        .judul { font-weight: 700; color: #0f172a; }
+        .baris { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .btn {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #1e293b;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn.aktif {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        .zxy { color: #475569; font-size: 12px; }
+        .link-rute {
+            color: #2563eb;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .link-rute:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <div id="panel">
+        <div class="judul">VMT Kampus ULBI (MapLibre GL)</div>
+        <div class="baris">
+            <button id="btnVector" class="btn aktif" type="button">Vector (.pbf)</button>
+            <button id="btnRaster" class="btn" type="button">Raster (.png)</button>
+        </div>
+        <div class="zxy">Tile z/x/y: <b id="zxy">-</b></div>
+        <a class="link-rute" href="index.html">&larr; Kembali ke Rute Kampus (CrootJS)</a>
+    </div>
+
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <script>
+        const BASE = window.location.href.replace(/\/[^/]*$/, "");
+        const CENTER = [107.5759695, -6.8733285];
+        const VECTOR_BOUNDS = [107.574767, -6.874741, 107.577172, -6.871916];
+        const RASTER_BOUNDS = [107.572967, -6.876541, 107.578972, -6.870116];
+
+        const map = new maplibregl.Map({
+            container: "map",
+            center: CENTER,
+            zoom: 17,
+            minZoom: 14,
+            maxZoom: 21,
+            style: {
+                version: 8,
+                sources: {
+                    ulbi_vector: {
+                        type: "vector",
+                        tiles: [`${BASE}/vmt/{z}/{x}/{y}.pbf`],
+                        minzoom: 0,
+                        maxzoom: 21,
+                        bounds: VECTOR_BOUNDS,
+                    },
+                    ulbi_raster: {
+                        type: "raster",
+                        tiles: [`${BASE}/tiles/{z}/{x}/{y}.png`],
+                        tileSize: 256,
+                        minzoom: 14,
+                        maxzoom: 21,
+                        bounds: RASTER_BOUNDS,
+                    },
+                },
+                layers: [
+                    { id: "bg", type: "background", paint: { "background-color": "#f4f6f9" } },
+                    {
+                        id: "raster-layer",
+                        type: "raster",
+                        source: "ulbi_raster",
+                        layout: { visibility: "none" },
+                    },
+                    {
+                        id: "bangunan-fill",
+                        type: "fill",
+                        source: "ulbi_vector",
+                        "source-layer": "bangunan",
+                        paint: {
+                            "fill-color": ["coalesce", ["get", "fill"], "#c9a24b"],
+                            "fill-opacity": 0.75,
+                        },
+                    },
+                    {
+                        id: "bangunan-line",
+                        type: "line",
+                        source: "ulbi_vector",
+                        "source-layer": "bangunan",
+                        paint: { "line-color": "#ffffff", "line-width": 1.2 },
+                    },
+                    {
+                        id: "batas-line",
+                        type: "line",
+                        source: "ulbi_vector",
+                        "source-layer": "batas",
+                        paint: { "line-color": "#9aa5af", "line-width": 2 },
+                    },
+                    {
+                        id: "jalan-line",
+                        type: "line",
+                        source: "ulbi_vector",
+                        "source-layer": "jalan",
+                        paint: { "line-color": "#e76f51", "line-width": 2.5 },
+                    },
+                    {
+                        id: "kanopi-line",
+                        type: "line",
+                        source: "ulbi_vector",
+                        "source-layer": "kanopi",
+                        paint: { "line-color": "#3fb8af", "line-width": 4 },
+                    },
+                    {
+                        id: "pintu-circle",
+                        type: "circle",
+                        source: "ulbi_vector",
+                        "source-layer": "pintu",
+                        minzoom: 17,
+                        paint: {
+                            "circle-radius": 4.5,
+                            "circle-color": "#1e293b",
+                            "circle-stroke-width": 1.5,
+                            "circle-stroke-color": "#ffffff",
+                        },
+                    },
+                ],
+            },
+        });
+
+        map.addControl(new maplibregl.NavigationControl());
+        map.addControl(new maplibregl.ScaleControl({ unit: "metric" }));
+
+        const VECTOR_LAYERS = [
+            "bangunan-fill",
+            "bangunan-line",
+            "batas-line",
+            "jalan-line",
+            "kanopi-line",
+            "pintu-circle",
+        ];
+
+        function setMode(mode) {
+            const isVector = mode === "vector";
+            document.getElementById("btnVector").classList.toggle("aktif", isVector);
+            document.getElementById("btnRaster").classList.toggle("aktif", !isVector);
+            map.setLayoutProperty("raster-layer", "visibility", isVector ? "none" : "visible");
+            VECTOR_LAYERS.forEach((id) => {
+                map.setLayoutProperty(id, "visibility", isVector ? "visible" : "none");
+            });
+            if (popup) {
+                popup.remove();
+                popup = null;
+            }
+        }
+
+        document.getElementById("btnVector").addEventListener("click", () => setMode("vector"));
+        document.getElementById("btnRaster").addEventListener("click", () => setMode("raster"));
+
+        const CLICK_LAYERS = ["bangunan-fill", "pintu-circle"];
+        let popup = null;
+        map.on("click", (e) => {
+            const features = map.queryRenderedFeatures(e.point, { layers: CLICK_LAYERS });
+            if (!features.length) return;
+            const p = features[0].properties || {};
+            if (!p.nama) return;
+
+            const box = document.createElement("div");
+            const title = document.createElement("strong");
+            title.textContent = p.nama;
+            box.appendChild(title);
+
+            const detail = [];
+            if (p.jenis) detail.push(p.jenis);
+            if (p.luas_m2) detail.push(`${Math.round(p.luas_m2)} m²`);
+            if (detail.length) {
+                const info = document.createElement("div");
+                info.textContent = detail.join(" · ");
+                box.appendChild(info);
+            }
+
+            if (popup) popup.remove();
+            popup = new maplibregl.Popup({ maxWidth: "260px" })
+                .setLngLat(e.lngLat)
+                .setDOMContent(box)
+                .addTo(map);
+        });
+
+        CLICK_LAYERS.forEach((id) => {
+            map.on("mouseenter", id, () => { map.getCanvas().style.cursor = "pointer"; });
+            map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; });
+        });
+
+        function lonLat2Tile(lng, lat, z) {
+            const n = 2 ** z;
+            const rad = (lat * Math.PI) / 180;
+            return [
+                Math.floor(((lng + 180) / 360) * n),
+                Math.floor(((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * n),
+            ];
+        }
+
+        function updateZXY() {
+            const c = map.getCenter();
+            const z = Math.floor(map.getZoom());
+            const [x, y] = lonLat2Tile(c.lng, c.lat, z);
+            document.getElementById("zxy").textContent = `${z}/${x}/${y}`;
+        }
+
+        map.on("move", updateZXY);
+        map.on("load", updateZXY);
+    </script>
+</body>
+</html>

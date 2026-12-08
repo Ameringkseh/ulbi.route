@@ -1,0 +1,63 @@
+{
+  "tilejson": "2.2.0",
+  "name": "VMT Kampus ULBI (Vector .pbf)",
+  "description": "Piramida Vector Map Tile (MVT/.pbf) dari GeoJSON Kampus ULBI",
+  "scheme": "xyz",
+  "format": "pbf",
+  "minzoom": 0,
+  "maxzoom": 21,
+  "bounds": [
+    107.574767,
+    -6.874741,
+    107.577172,
+    -6.871916
+  ],
+  "center": [
+    107.5759695,
+    -6.8733284999999995,
+    17
+  ],
+  "tiles": [
+    "https://ameringkseh.github.io/ulbi.route/vmt/{z}/{x}/{y}.pbf"
+  ],
+  "vector_layers": [
+    {
+      "id": "bangunan",
+      "fields": {
+        "id": "String",
+        "nama": "String",
+        "jenis": "String",
+        "luas_m2": "Number",
+        "fill": "String"
+      }
+    },
+    {
+      "id": "batas",
+      "fields": {
+        "jenis": "String"
+      }
+    },
+    {
+      "id": "jalan",
+      "fields": {
+        "jenis": "String",
+        "tipe": "String",
+        "panjang_m": "Number"
+      }
+    },
+    {
+      "id": "kanopi",
+      "fields": {
+        "jenis": "String"
+      }
+    },
+    {
+      "id": "pintu",
+      "fields": {
+        "bangunan_id": "String",
+        "nama": "String",
+        "jenis": "String"
+      }
+    }
+  ]
+}

@@ -7,38 +7,38 @@ atau library peta lain. Rute dihitung langsung di browser dari data GeoJSON.
 ## Struktur
 
 ```
-index.html              halaman (tanpa inline style/script)
+index.html              halaman utama rute kampus (CrootJS)
+vmt.html                viewer MapLibre GL (opsi Vector .pbf & Raster .png)
 style.css               tampilan
 app.js                  logika peta dan rute (ES module)
 data/ulbi_lengkap.geojson   gedung, kanopi, jaringan jalan, dan pintu gedung
-tiles/{z}/{x}/{y}.png   piramida raster tile (z=14..21) untuk server VMT
-tiles/tilejson.json     metadata TileJSON 3.0.0
-scripts/generate-tiles.mjs  generator piramida tile XYZ dari GeoJSON
+tiles/{z}/{x}/{y}.png   piramida raster tile (z=14..21)
+tiles/tilejson.json     metadata TileJSON raster
+vmt/{z}/{x}/{y}.pbf     piramida vector tile MVT (z=0..21)
+vmt/tiles.json          metadata TileJSON vector
+scripts/generate-tiles.mjs          generator raster tile (.png)
+scripts/generate-vector-tiles.mjs   generator vector tile (.pbf)
+test_curl.ps1 / test_curl.sh        skrip pengujian curl x,y,z
 ```
 
 ## Server VMT (Piramida Tile XYZ)
 
-Potongan data raster PNG (256x256 px, 2x supersampled) dibuat dari `data/ulbi_lengkap.geojson` dalam struktur piramida standar `{z}/{x}/{y}.png` dari zoom `14` sampai `21` (total 674 tile) di folder `tiles/` agar tidak bertabrakan dengan file aplikasi utama.
+Tersedia dua format piramida tile XYZ di folder terpisah agar tidak bertabrakan dengan file aplikasi utama:
 
-Untuk menghasilkan ulang tile:
+1. **Vector Tile (`.pbf` / MVT, `z=0..21`, 237 tile)** di `vmt/{z}/{x}/{y}.pbf`
+   - Generate ulang: `node scripts/generate-vector-tiles.mjs`
+   - Endpoint GitHub Pages: `https://ameringkseh.github.io/ulbi.route/vmt/{z}/{x}/{y}.pbf`
+2. **Raster Tile (`.png`, `z=14..21`, 1.933 tile)** di `tiles/{z}/{x}/{y}.png`
+   - Generate ulang: `node scripts/generate-tiles.mjs`
+   - Endpoint GitHub Pages: `https://ameringkseh.github.io/ulbi.route/tiles/{z}/{x}/{y}.png`
 
-```bash
-node scripts/generate-tiles.mjs
-```
-
-Endpoint di GitHub Pages:
-
-```
-https://ameringkseh.github.io/ulbi.route/tiles/{z}/{x}/{y}.png
-```
+Viewer MapLibre GL tersedia di `vmt.html` dengan tombol pindah antara **Vector (.pbf)** dan **Raster (.png)**.
 
 Contoh pengujian dengan `curl`:
 
-```bash
-curl -I https://ameringkseh.github.io/ulbi.route/tiles/14/13087/8505.png
-curl -I https://ameringkseh.github.io/ulbi.route/tiles/18/209406/136088.png
-curl -I https://ameringkseh.github.io/ulbi.route/tiles/20/837625/544355.png
-curl -I https://ameringkseh.github.io/ulbi.route/tiles/21/1675251/1088712.png
+```powershell
+.\test_curl.ps1 -Base http://localhost:3000
+.\test_curl.ps1 -Base https://ameringkseh.github.io/ulbi.route
 ```
 
 ## Deploy ke GitHub Pages

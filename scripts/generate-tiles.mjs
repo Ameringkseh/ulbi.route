@@ -9,7 +9,7 @@ const MAX_ZOOM = 21;
 const TILE_SIZE = 256;
 const SS = 2; // 2x supersampling for anti-aliased rendering
 const CANVAS_SIZE = TILE_SIZE * SS;
-const PADDING_DEG = 0.0005;
+const PADDING_DEG = 0.0018;
 
 // ---------- Web Mercator (EPSG:3857) helpers ----------
 function lonToTileX(lon, z) {
