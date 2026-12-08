@@ -11,6 +11,34 @@ index.html              halaman (tanpa inline style/script)
 style.css               tampilan
 app.js                  logika peta dan rute (ES module)
 data/ulbi_lengkap.geojson   gedung, kanopi, jaringan jalan, dan pintu gedung
+tiles/{z}/{x}/{y}.png   piramida raster tile (z=14..21) untuk server VMT
+tiles/tilejson.json     metadata TileJSON 3.0.0
+scripts/generate-tiles.mjs  generator piramida tile XYZ dari GeoJSON
+```
+
+## Server VMT (Piramida Tile XYZ)
+
+Potongan data raster PNG (256x256 px, 2x supersampled) dibuat dari `data/ulbi_lengkap.geojson` dalam struktur piramida standar `{z}/{x}/{y}.png` dari zoom `14` sampai `21` (total 674 tile) di folder `tiles/` agar tidak bertabrakan dengan file aplikasi utama.
+
+Untuk menghasilkan ulang tile:
+
+```bash
+node scripts/generate-tiles.mjs
+```
+
+Endpoint di GitHub Pages:
+
+```
+https://ameringkseh.github.io/ulbi.route/tiles/{z}/{x}/{y}.png
+```
+
+Contoh pengujian dengan `curl`:
+
+```bash
+curl -I https://ameringkseh.github.io/ulbi.route/tiles/14/13087/8505.png
+curl -I https://ameringkseh.github.io/ulbi.route/tiles/18/209406/136088.png
+curl -I https://ameringkseh.github.io/ulbi.route/tiles/20/837625/544355.png
+curl -I https://ameringkseh.github.io/ulbi.route/tiles/21/1675251/1088712.png
 ```
 
 ## Deploy ke GitHub Pages

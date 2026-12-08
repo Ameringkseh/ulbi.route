@@ -24,6 +24,11 @@ const PETA = {
         tiles: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
         attribution: "Tiles \u00a9 Esri, Maxar, Earthstar Geographics, dan komunitas pengguna GIS",
     },
+    vmt: {
+        maxZoom: 21,
+        tiles: "tiles/{z}/{x}/{y}.png",
+        attribution: "VMT Kampus ULBI (XYZ Pyramid z14\u2013z21)",
+    },
     kosong: { maxZoom: 21, tiles: false },
 };
 const WARNA_PIN = { A: "#16a34a", B: "#dc2626" };
