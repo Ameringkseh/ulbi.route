@@ -81,6 +81,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     packaging {
@@ -102,8 +103,8 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.constraintlayout:constraintlayout:2.2.0")
 
-    // MapLibre Native Android SDK
-    implementation("org.maplibre.gl:android-sdk:13.7.1")
+    // MapLibre Native Android SDK (Globe-enabled build)
+    implementation("org.maplibre.gl:android-sdk:2026.11.2-globe")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

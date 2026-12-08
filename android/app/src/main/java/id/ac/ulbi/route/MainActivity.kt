@@ -1,8 +1,13 @@
 package id.ac.ulbi.route
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 import android.view.View
 import android.view.animation.DecelerateInterpolator
 import android.widget.ArrayAdapter
@@ -122,6 +127,7 @@ class MainActivity : AppCompatActivity() {
 
         setupDropdowns(savedInstanceState)
         setupControls()
+        checkForAppUpdate()
 
         binding.mapView.onCreate(savedInstanceState)
         binding.mapView.getMapAsync { map ->
@@ -540,6 +546,49 @@ class MainActivity : AppCompatActivity() {
 
     private fun formatMeters(m: Double): String {
         return if (m < 1000) "${m.roundToInt()} m" else "${"%.2f".format(m / 1000.0)} km"
+    }
+
+    private fun checkForAppUpdate() {
+        Thread {
+            try {
+                val url = URL("https://api.github.com/repos/Ameringkseh/ulbi.route/releases/latest")
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 5000
+                    readTimeout = 5000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                }
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader().use { it.readText() }
+                    val json = JSONObject(body)
+                    val latestTag = json.optString("tag_name")
+                    if (isNewerVersion(latestTag, BuildConfig.VERSION_NAME)) {
+                        runOnUiThread {
+                            binding.tvUpdateInfo.text = "Versi baru $latestTag tersedia (sekarang v${BuildConfig.VERSION_NAME})"
+                            binding.updateBanner.visibility = View.VISIBLE
+                            binding.btnUpdateApp.setOnClickListener {
+                                val apkUri = Uri.parse("https://github.com/Ameringkseh/ulbi.route/releases/latest/download/ulbi-route.apk")
+                                startActivity(Intent(Intent.ACTION_VIEW, apkUri))
+                            }
+                        }
+                    }
+                }
+                conn.disconnect()
+            } catch (_: Exception) {
+                // Offline or rate-limited: ignore silently.
+            }
+        }.start()
+    }
+
+    private fun isNewerVersion(remoteTag: String, currentVersion: String): Boolean {
+        val remoteParts = remoteTag.removePrefix("v").split(".").mapNotNull { it.toIntOrNull() }
+        val localParts = currentVersion.removePrefix("v").split(".").mapNotNull { it.toIntOrNull() }
+        if (remoteParts.size < 3 || localParts.size < 3) return false
+        for (i in 0..2) {
+            if (remoteParts[i] > localParts[i]) return true
+            if (remoteParts[i] < localParts[i]) return false
+        }
+        return false
     }
 
     override fun onStart() {
