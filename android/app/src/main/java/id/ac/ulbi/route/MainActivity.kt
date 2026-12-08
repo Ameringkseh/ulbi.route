@@ -1,18 +1,17 @@
 package id.ac.ulbi.route
 
-import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updateLayoutParams
+import androidx.core.view.WindowInsetsControllerCompat
 import id.ac.ulbi.route.databinding.ActivityMainBinding
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
@@ -27,7 +26,7 @@ import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory.*
 import org.maplibre.android.style.sources.GeoJsonSource
-import kotlin.math.roundToInt
+import kotlin.math.*
 
 class MainActivity : AppCompatActivity() {
 
@@ -39,18 +38,31 @@ class MainActivity : AppCompatActivity() {
     private var destCoord: Coord? = null
     private var nextTapIsOrigin = true
     private var isDarkTheme = true
+    private var isHudVisible = true
 
-    private enum class BasemapMode { OSM, SATELIT, VMT_VECTOR, VMT_RASTER }
-    private var activeBasemap = BasemapMode.OSM
+    private enum class WorldBasemap { OSM, SATELIT, POLOS }
+    private enum class CampusFormat { VECTOR, RASTER }
+
+    private var activeBasemap = WorldBasemap.OSM
+    private var activeFormat = CampusFormat.VECTOR
 
     companion object {
         private const val ULBI_LAT = -6.8733285
         private const val ULBI_LNG = 107.5759695
         private const val DEFAULT_ZOOM = 17.0
-        private const val GLOBE_ZOOM = 1.6
+        private const val GLOBE_ZOOM = 1.4
         private const val WALK_SPEED_MPS = 1.4
         private const val PREFS_NAME = "ulbi_route_prefs"
         private const val KEY_THEME = "theme_mode"
+
+        private const val STATE_ORIGIN_LNG = "origin_lng"
+        private const val STATE_ORIGIN_LAT = "origin_lat"
+        private const val STATE_DEST_LNG = "dest_lng"
+        private const val STATE_DEST_LAT = "dest_lat"
+        private const val STATE_ORIGIN_TXT = "origin_txt"
+        private const val STATE_DEST_TXT = "dest_txt"
+        private const val STATE_BASEMAP = "basemap"
+        private const val STATE_FORMAT = "format"
 
         private const val SRC_AREAS = "ulbi-areas"
         private const val SRC_ROADS = "ulbi-roads"
@@ -67,28 +79,48 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+        val savedTheme = prefs.getString(KEY_THEME, null)
+        when (savedTheme) {
+            "dark" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            "light" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+            else -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        }
+
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
+        val nightFlags = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        isDarkTheme = nightFlags == Configuration.UI_MODE_NIGHT_YES
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        hideSystemBars()
 
-        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-        val savedTheme = prefs.getString(KEY_THEME, null)
-        val nightFlags = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        isDarkTheme = when (savedTheme) {
-            "dark" -> true
-            "light" -> false
-            else -> nightFlags == Configuration.UI_MODE_NIGHT_YES
-        }
+        binding.btnTheme.text = getString(if (isDarkTheme) R.string.btn_theme_light else R.string.btn_theme_dark)
 
         val rawGeoJson = assets.open("ulbi_lengkap.geojson").bufferedReader().use { it.readText() }
         campusData = GeoRoute.parseGeoJson(rawGeoJson)
 
-        applyWindowInsets()
-        applyGlassTheme()
-        setupDropdowns()
+        if (savedInstanceState != null) {
+            if (savedInstanceState.containsKey(STATE_ORIGIN_LNG)) {
+                originCoord = Coord(
+                    savedInstanceState.getDouble(STATE_ORIGIN_LNG),
+                    savedInstanceState.getDouble(STATE_ORIGIN_LAT)
+                )
+            }
+            if (savedInstanceState.containsKey(STATE_DEST_LNG)) {
+                destCoord = Coord(
+                    savedInstanceState.getDouble(STATE_DEST_LNG),
+                    savedInstanceState.getDouble(STATE_DEST_LAT)
+                )
+            }
+            activeBasemap = WorldBasemap.entries[savedInstanceState.getInt(STATE_BASEMAP, 0)]
+            activeFormat = CampusFormat.entries[savedInstanceState.getInt(STATE_FORMAT, 0)]
+        }
+
+        setupDropdowns(savedInstanceState)
         setupControls()
 
         binding.mapView.onCreate(savedInstanceState)
@@ -101,7 +133,21 @@ class MainActivity : AppCompatActivity() {
 
             applyStyle(map)
 
+            map.addOnCameraMoveStartedListener { reason ->
+                if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
+                    hideHud()
+                }
+            }
+
+            map.addOnCameraMoveListener {
+                updateTelemetry(map.cameraPosition)
+            }
+
             map.addOnMapClickListener { point ->
+                if (!isHudVisible) {
+                    showHud()
+                    return@addOnMapClickListener true
+                }
                 val clicked = Coord(point.longitude, point.latitude)
                 if (nextTapIsOrigin || originCoord == null) {
                     originCoord = clicked
@@ -118,78 +164,81 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun applyWindowInsets() {
-        val marginPx = (12 * resources.displayMetrics.density).roundToInt()
-        ViewCompat.setOnApplyWindowInsetsListener(binding.rootLayout) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.topGlassCard.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = bars.top + marginPx
-            }
-            binding.bottomGlassCard.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = bars.bottom + marginPx
-            }
-            insets
-        }
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemBars()
     }
 
-    private fun applyGlassTheme() {
-        val bgColor = Color.parseColor(if (isDarkTheme) "#07131A" else "#EEF3F7")
-        val glassBg = Color.parseColor(if (isDarkTheme) "#CC0D1E28" else "#E0F8FAFC")
-        val solidBg = Color.parseColor(if (isDarkTheme) "#E6112430" else "#F2FFFFFF")
-        val border = Color.parseColor(if (isDarkTheme) "#3D5B6E" else "#CBD5E1")
-        val textPrimary = Color.parseColor(if (isDarkTheme) "#F4F8FB" else "#0F172A")
-        val textSecondary = Color.parseColor(if (isDarkTheme) "#B4C6D2" else "#475569")
-        val accent = Color.parseColor(if (isDarkTheme) "#38BDF8" else "#0284C7")
-
-        binding.rootLayout.setBackgroundColor(bgColor)
-        binding.topGlassCard.setCardBackgroundColor(glassBg)
-        binding.topGlassCard.strokeColor = border
-        binding.bottomGlassCard.setCardBackgroundColor(glassBg)
-        binding.bottomGlassCard.strokeColor = border
-        binding.routeResultBox.setBackgroundColor(solidBg)
-
-        binding.tvAppTitle.setTextColor(textPrimary)
-        binding.tvAppSubtitle.setTextColor(textSecondary)
-        binding.tvDistanceTime.setTextColor(accent)
-        binding.tvRouteDetails.setTextColor(textSecondary)
-        binding.tvHint.setTextColor(textSecondary)
-
-        binding.dropdownOrigin.setTextColor(textPrimary)
-        binding.dropdownDestination.setTextColor(textPrimary)
-        binding.layoutOrigin.boxStrokeColor = border
-        binding.layoutDestination.boxStrokeColor = border
-
-        val borderState = ColorStateList.valueOf(border)
-        listOf(
-            binding.btnFocusUlbi, binding.btnGlobe, binding.btnTheme,
-            binding.btnOsm, binding.btnSatelit, binding.btnVector, binding.btnRaster,
-            binding.btnSwap, binding.btnReset
-        ).forEach { btn ->
-            btn.strokeColor = borderState
-        }
-
-        binding.btnFocusUlbi.setTextColor(accent)
-        binding.btnGlobe.setTextColor(textPrimary)
-        binding.btnTheme.setTextColor(textPrimary)
-        binding.btnTheme.text = getString(if (isDarkTheme) R.string.btn_theme_light else R.string.btn_theme_dark)
-        binding.btnSwap.setTextColor(textPrimary)
-        binding.btnReset.setTextColor(textSecondary)
-        listOf(binding.btnOsm, binding.btnSatelit, binding.btnVector, binding.btnRaster).forEach {
-            it.setTextColor(textPrimary)
-        }
-
+    private fun hideSystemBars() {
         val controller = WindowCompat.getInsetsController(window, binding.root)
-        controller.isAppearanceLightStatusBars = !isDarkTheme
-        controller.isAppearanceLightNavigationBars = !isDarkTheme
+        controller.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller.hide(WindowInsetsCompat.Type.systemBars())
     }
 
-    private fun setupDropdowns() {
+    private fun hideHud() {
+        if (!isHudVisible) return
+        isHudVisible = false
+        val interp = DecelerateInterpolator()
+        binding.topGlassCard.animate()
+            .translationY(-(binding.topGlassCard.height + 64f))
+            .alpha(0f)
+            .setDuration(220)
+            .setInterpolator(interp)
+            .start()
+        binding.bottomGlassCard.animate()
+            .translationY(binding.bottomGlassCard.height + 64f)
+            .alpha(0f)
+            .setDuration(220)
+            .setInterpolator(interp)
+            .start()
+    }
+
+    private fun showHud() {
+        if (isHudVisible) return
+        isHudVisible = true
+        val interp = DecelerateInterpolator()
+        binding.topGlassCard.animate()
+            .translationY(0f)
+            .alpha(1f)
+            .setDuration(240)
+            .setInterpolator(interp)
+            .start()
+        binding.bottomGlassCard.animate()
+            .translationY(0f)
+            .alpha(1f)
+            .setDuration(240)
+            .setInterpolator(interp)
+            .start()
+    }
+
+    private fun updateTelemetry(pos: CameraPosition) {
+        val target = pos.target ?: return
+        val z = pos.zoom.toInt().coerceIn(0, 21)
+        val n = 1 shl z
+        val clampedLat = target.latitude.coerceIn(-85.0511, 85.0511)
+        val rad = Math.toRadians(clampedLat)
+        val x = floor(((target.longitude + 180.0) / 360.0) * n).toInt().coerceIn(0, n - 1)
+        val y = floor(((1.0 - ln(tan(rad) + 1.0 / cos(rad)) / Math.PI) / 2.0) * n)
+            .toInt()
+            .coerceIn(0, n - 1)
+        binding.tvTelemetry.text = "$z / $x / $y · z${"%.1f".format(pos.zoom)}"
+    }
+
+    private fun setupDropdowns(savedInstanceState: Bundle?) {
         val names = campusData.doors.map { it.name }
         val originAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, names)
         val destAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, names)
 
         binding.dropdownOrigin.setAdapter(originAdapter)
         binding.dropdownDestination.setAdapter(destAdapter)
+
+        savedInstanceState?.getString(STATE_ORIGIN_TXT)?.let {
+            if (it.isNotEmpty()) binding.dropdownOrigin.setText(it, false)
+        }
+        savedInstanceState?.getString(STATE_DEST_TXT)?.let {
+            if (it.isNotEmpty()) binding.dropdownDestination.setText(it, false)
+        }
 
         binding.dropdownOrigin.setOnItemClickListener { _, _, position, _ ->
             originCoord = campusData.doors[position].coord
@@ -205,6 +254,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupControls() {
+        when (activeFormat) {
+            CampusFormat.VECTOR -> binding.toggleFormat.check(R.id.btnVector)
+            CampusFormat.RASTER -> binding.toggleFormat.check(R.id.btnRaster)
+        }
+        when (activeBasemap) {
+            WorldBasemap.OSM -> binding.toggleBasemap.check(R.id.btnOsm)
+            WorldBasemap.SATELIT -> binding.toggleBasemap.check(R.id.btnSatelit)
+            WorldBasemap.POLOS -> binding.toggleBasemap.check(R.id.btnPolos)
+        }
+
         binding.btnFocusUlbi.setOnClickListener {
             mapLibreMap?.animateCamera(
                 CameraUpdateFactory.newCameraPosition(
@@ -215,7 +274,7 @@ class MainActivity : AppCompatActivity() {
                         .bearing(0.0)
                         .build()
                 ),
-                600
+                700
             )
         }
 
@@ -225,7 +284,7 @@ class MainActivity : AppCompatActivity() {
                     CameraPosition.Builder()
                         .target(LatLng(ULBI_LAT, ULBI_LNG))
                         .zoom(GLOBE_ZOOM)
-                        .tilt(25.0)
+                        .tilt(20.0)
                         .build()
                 ),
                 900
@@ -233,13 +292,14 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnTheme.setOnClickListener {
-            isDarkTheme = !isDarkTheme
+            val nextDark = !isDarkTheme
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit()
-                .putString(KEY_THEME, if (isDarkTheme) "dark" else "light")
+                .putString(KEY_THEME, if (nextDark) "dark" else "light")
                 .apply()
-            applyGlassTheme()
-            mapLibreMap?.let { applyStyle(it) }
+            AppCompatDelegate.setDefaultNightMode(
+                if (nextDark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+            )
         }
 
         binding.btnSwap.setOnClickListener {
@@ -263,40 +323,48 @@ class MainActivity : AppCompatActivity() {
             updateRouteAndPins()
         }
 
+        binding.toggleFormat.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val next = if (checkedId == R.id.btnRaster) CampusFormat.RASTER else CampusFormat.VECTOR
+            if (next != activeFormat) {
+                activeFormat = next
+                mapLibreMap?.let { applyStyle(it) }
+            }
+        }
+
         binding.toggleBasemap.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
-            val nextMode = when (checkedId) {
-                R.id.btnOsm -> BasemapMode.OSM
-                R.id.btnSatelit -> BasemapMode.SATELIT
-                R.id.btnVector -> BasemapMode.VMT_VECTOR
-                R.id.btnRaster -> BasemapMode.VMT_RASTER
-                else -> BasemapMode.OSM
+            val next = when (checkedId) {
+                R.id.btnSatelit -> WorldBasemap.SATELIT
+                R.id.btnPolos -> WorldBasemap.POLOS
+                else -> WorldBasemap.OSM
             }
-            if (nextMode != activeBasemap) {
-                activeBasemap = nextMode
+            if (next != activeBasemap) {
+                activeBasemap = next
                 mapLibreMap?.let { applyStyle(it) }
             }
         }
     }
 
     private fun applyStyle(map: MapLibreMap) {
-        val styleJson = buildStyleJson(activeBasemap)
+        val styleJson = buildStyleJson(activeBasemap, activeFormat)
         map.setStyle(Style.Builder().fromJson(styleJson)) { style ->
             addCampusOverlayLayers(style)
             updateRouteAndPins()
+            updateTelemetry(map.cameraPosition)
         }
     }
 
-    private fun buildStyleJson(mode: BasemapMode): String {
-        val sources = StringBuilder()
-        val layers = StringBuilder()
+    private fun buildStyleJson(basemap: WorldBasemap, format: CampusFormat): String {
+        val sources = mutableListOf<String>()
+        val layers = mutableListOf<String>()
         val bgHex = if (isDarkTheme) "#07131a" else "#eef3f7"
 
-        layers.append("""{"id":"bg","type":"background","paint":{"background-color":"$bgHex"}}""")
+        layers.add("""{"id":"bg","type":"background","paint":{"background-color":"$bgHex"}}""")
 
-        when (mode) {
-            BasemapMode.OSM -> {
-                sources.append(
+        when (basemap) {
+            WorldBasemap.OSM -> {
+                sources.add(
                     """
                     "osm": {
                       "type": "raster",
@@ -306,10 +374,10 @@ class MainActivity : AppCompatActivity() {
                     }
                     """.trimIndent()
                 )
-                layers.append(""",{"id":"osm-layer","type":"raster","source":"osm"}""")
+                layers.add("""{"id":"osm-layer","type":"raster","source":"osm"}""")
             }
-            BasemapMode.SATELIT -> {
-                sources.append(
+            WorldBasemap.SATELIT -> {
+                sources.add(
                     """
                     "satelit": {
                       "type": "raster",
@@ -319,69 +387,70 @@ class MainActivity : AppCompatActivity() {
                     }
                     """.trimIndent()
                 )
-                layers.append(""",{"id":"satelit-layer","type":"raster","source":"satelit"}""")
+                layers.add("""{"id":"satelit-layer","type":"raster","source":"satelit"}""")
             }
-            BasemapMode.VMT_RASTER -> {
-                sources.append(
-                    """
-                    "ulbi_raster": {
-                      "type": "raster",
-                      "tiles": ["https://ameringkseh.github.io/ulbi.route/tiles/{z}/{x}/{y}.png"],
-                      "tileSize": 256,
-                      "minzoom": 14,
-                      "maxzoom": 21,
-                      "bounds": [107.572967, -6.876541, 107.578972, -6.870116]
-                    }
-                    """.trimIndent()
-                )
-                layers.append(""",{"id":"vmt-raster-layer","type":"raster","source":"ulbi_raster"}""")
-            }
-            BasemapMode.VMT_VECTOR -> {
-                sources.append(
-                    """
-                    "ulbi_vector": {
-                      "type": "vector",
-                      "tiles": ["https://ameringkseh.github.io/ulbi.route/vmt/{z}/{x}/{y}.pbf"],
-                      "minzoom": 0,
-                      "maxzoom": 21,
-                      "bounds": [107.574767, -6.874741, 107.577172, -6.871916]
-                    }
-                    """.trimIndent()
-                )
-                val roadColor = if (isDarkTheme) "#38bdf8" else "#0284c7"
-                layers.append(
-                    """,
-                    {"id":"vmt-bangunan","type":"fill","source":"ulbi_vector","source-layer":"bangunan","paint":{"fill-color":"#c9a24b","fill-opacity":0.85}},
-                    {"id":"vmt-jalan","type":"line","source":"ulbi_vector","source-layer":"jalan","paint":{"line-color":"$roadColor","line-width":2.0}},
-                    {"id":"vmt-kanopi","type":"line","source":"ulbi_vector","source-layer":"kanopi","paint":{"line-color":"#22c55e","line-width":2.0}}
-                    """.trimIndent()
-                )
-            }
+            WorldBasemap.POLOS -> { /* Background only */ }
+        }
+
+        if (format == CampusFormat.RASTER) {
+            sources.add(
+                """
+                "ulbi_raster": {
+                  "type": "raster",
+                  "tiles": ["https://ameringkseh.github.io/ulbi.route/tiles/{z}/{x}/{y}.png"],
+                  "tileSize": 256,
+                  "minzoom": 14,
+                  "maxzoom": 21,
+                  "bounds": [107.572967, -6.876541, 107.578972, -6.870116]
+                }
+                """.trimIndent()
+            )
+            layers.add("""{"id":"vmt-raster-layer","type":"raster","source":"ulbi_raster"}""")
+        } else {
+            sources.add(
+                """
+                "ulbi_vector": {
+                  "type": "vector",
+                  "tiles": ["https://ameringkseh.github.io/ulbi.route/vmt/{z}/{x}/{y}.pbf"],
+                  "minzoom": 0,
+                  "maxzoom": 21,
+                  "bounds": [107.574767, -6.874741, 107.577172, -6.871916]
+                }
+                """.trimIndent()
+            )
+            layers.add(
+                """{"id":"vmt-bangunan","type":"fill","source":"ulbi_vector","source-layer":"bangunan","paint":{"fill-color":"#c9a24b","fill-opacity":0.82}}"""
+            )
+            layers.add(
+                """{"id":"vmt-jalan","type":"line","source":"ulbi_vector","source-layer":"jalan","paint":{"line-color":"#e76f51","line-width":2.2}}"""
+            )
+            layers.add(
+                """{"id":"vmt-kanopi","type":"line","source":"ulbi_vector","source-layer":"kanopi","paint":{"line-color":"#0d9488","line-width":3.0}}"""
+            )
         }
 
         return """
         {
           "version": 8,
-          "sources": { $sources },
-          "layers": [ $layers ]
+          "projection": { "type": "globe" },
+          "sources": { ${sources.joinToString(",")} },
+          "layers": [ ${layers.joinToString(",")} ]
         }
         """.trimIndent()
     }
 
     private fun addCampusOverlayLayers(style: Style) {
-        // Always include local GeoJSON campus geometry so buildings & roads remain visible
-        // offline or while remote VMT tiles are loading/propagating.
         style.addSource(GeoJsonSource(SRC_AREAS, campusData.areasGeoJson))
         style.addSource(GeoJsonSource(SRC_ROADS, campusData.roadsGeoJson))
         style.addSource(GeoJsonSource(SRC_CANOPY, campusData.canopyGeoJson))
 
         val buildingStroke = if (isDarkTheme) Color.WHITE else Color.parseColor("#334155")
-        val roadFallbackColor = if (isDarkTheme) "#64748B" else "#475569"
+        val canopyColor = if (isDarkTheme) "#3FB8AF" else "#0D9488"
 
         style.addLayer(
             FillLayer(LAYER_AREAS_FILL, SRC_AREAS).withProperties(
                 fillColor(Color.parseColor("#C9A24B")),
-                fillOpacity(if (activeBasemap == BasemapMode.VMT_VECTOR) 0.55f else 0.72f)
+                fillOpacity(0.70f)
             )
         )
         style.addLayer(
@@ -393,15 +462,15 @@ class MainActivity : AppCompatActivity() {
         )
         style.addLayer(
             LineLayer(LAYER_ROADS, SRC_ROADS).withProperties(
-                lineColor(Color.parseColor(roadFallbackColor)),
-                lineWidth(1.6f),
-                lineOpacity(0.8f)
+                lineColor(Color.parseColor("#E76F51")),
+                lineWidth(2.0f),
+                lineOpacity(0.85f)
             )
         )
         style.addLayer(
             LineLayer(LAYER_CANOPY, SRC_CANOPY).withProperties(
-                lineColor(Color.parseColor("#22C55E")),
-                lineWidth(2.0f)
+                lineColor(Color.parseColor(canopyColor)),
+                lineWidth(2.5f)
             )
         )
 
@@ -409,6 +478,9 @@ class MainActivity : AppCompatActivity() {
         style.addSource(GeoJsonSource(SRC_PINS, GeoRoute.pinsToGeoJson(originCoord, destCoord)))
 
         val routeColor = if (isDarkTheme) "#38BDF8" else "#0284C7"
+        val originColor = if (isDarkTheme) "#22C55E" else "#16A34A"
+        val destColor = if (isDarkTheme) "#60A5FA" else "#2563EB"
+
         style.addLayer(
             LineLayer(LAYER_ROUTE, SRC_ROUTE).withProperties(
                 lineColor(Color.parseColor(routeColor)),
@@ -427,8 +499,8 @@ class MainActivity : AppCompatActivity() {
                     match(
                         get("pin"),
                         color(Color.parseColor(routeColor)),
-                        stop("A", color(Color.parseColor("#22C55E"))),
-                        stop("B", color(Color.parseColor("#EF4444")))
+                        stop("A", color(Color.parseColor(originColor))),
+                        stop("B", color(Color.parseColor(destColor)))
                     )
                 )
             )
@@ -503,5 +575,17 @@ class MainActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         binding.mapView.onSaveInstanceState(outState)
+        originCoord?.let {
+            outState.putDouble(STATE_ORIGIN_LNG, it.lng)
+            outState.putDouble(STATE_ORIGIN_LAT, it.lat)
+        }
+        destCoord?.let {
+            outState.putDouble(STATE_DEST_LNG, it.lng)
+            outState.putDouble(STATE_DEST_LAT, it.lat)
+        }
+        outState.putString(STATE_ORIGIN_TXT, binding.dropdownOrigin.text?.toString().orEmpty())
+        outState.putString(STATE_DEST_TXT, binding.dropdownDestination.text?.toString().orEmpty())
+        outState.putInt(STATE_BASEMAP, activeBasemap.ordinal)
+        outState.putInt(STATE_FORMAT, activeFormat.ordinal)
     }
 }

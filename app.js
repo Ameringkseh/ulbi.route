@@ -32,7 +32,7 @@ const PETA = {
     },
     kosong: { maxZoom: 21, tiles: false },
 };
-const WARNA_PIN = { A: "#16a34a", B: "#dc2626" };
+const WARNA_PIN = { A: "#16a34a", B: "#2563eb" };
 const NAMA_JENIS = { gedung: "Gedung", fasilitas: "Fasilitas", belum_diklasifikasi: "Belum diklasifikasi" };
 
 // ---------- state ----------

@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg_dark">#07131A</color>
-    <color name="bg_light">#EEF3F7</color>
-    <color name="surface_dark">#CC0D1E28</color>
-    <color name="surface_solid">#0D1E28</color>
-    <color name="surface_border">#3D5B6E</color>
-    <color name="text_primary">#F4F8FB</color>
-    <color name="text_secondary">#B4C6D2</color>
-    <color name="accent_cyan">#38BDF8</color>
-    <color name="accent_green">#22C55E</color>
-    <color name="accent_red">#EF4444</color>
+    <color name="bg_canvas">#EEF3F7</color>
+    <color name="surface_glass">#DEFFFFFF</color>
+    <color name="surface_solid">#F8FAFC</color>
+    <color name="surface_border">#CBD5E1</color>
+    <color name="text_primary">#0F172A</color>
+    <color name="text_secondary">#475569</color>
+    <color name="accent_primary">#0284C7</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="pin_origin">#16A34A</color>
+    <color name="pin_dest">#2563EB</color>
     <color name="accent_gold">#C9A24B</color>
+    <color name="accent_teal">#0D9488</color>
+    <color name="accent_road">#E76F51</color>
 </resources>

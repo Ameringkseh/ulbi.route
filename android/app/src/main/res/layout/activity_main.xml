@@ -4,14 +4,14 @@
     android:id="@+id/rootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_dark">
+    android:background="@color/bg_canvas">
 
     <org.maplibre.android.maps.MapView
         android:id="@+id/mapView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Top Floating Liquid Glass Header & Basemap Switcher -->
+    <!-- Top Floating Liquid Glass Header & VMT/Basemap Controls -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/topGlassCard"
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
         android:layout_marginStart="12dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="12dp"
-        app:cardBackgroundColor="@color/surface_dark"
+        app:cardBackgroundColor="@color/surface_glass"
         app:cardCornerRadius="20dp"
         app:cardElevation="8dp"
         app:strokeColor="@color/surface_border"
@@ -49,14 +49,14 @@
                         android:layout_height="wrap_content"
                         android:text="@string/app_name"
                         android:textColor="@color/text_primary"
-                        android:textSize="17sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
-                        android:id="@+id/tvAppSubtitle"
+                        android:id="@+id/tvTelemetry"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/subtitle"
+                        android:text="17 / 104703 / 68044 · z17.0"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -65,14 +65,14 @@
                     android:id="@+id/btnFocusUlbi"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="4dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
                     android:paddingHorizontal="10dp"
                     android:text="@string/btn_focus_ulbi"
-                    android:textColor="@color/accent_cyan"
+                    android:textColor="@color/accent_primary"
                     android:textSize="11sp"
                     app:strokeColor="@color/surface_border" />
 
@@ -80,7 +80,7 @@
                     android:id="@+id/btnGlobe"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="4dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
@@ -95,7 +95,7 @@
                     android:id="@+id/btnTheme"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="34dp"
+                    android:layout_height="32dp"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
                     android:minWidth="0dp"
@@ -106,50 +106,24 @@
                     app:strokeColor="@color/surface_border" />
             </LinearLayout>
 
+            <!-- Format Tile Kampus: Vector (.pbf) / Raster (.png) -->
             <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/toggleBasemap"
+                android:id="@+id/toggleFormat"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                app:checkedButton="@id/btnOsm"
+                app:checkedButton="@id/btnVector"
                 app:selectionRequired="true"
                 app:singleSelection="true">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnOsm"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="36dp"
-                    android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:paddingHorizontal="4dp"
-                    android:text="@string/layer_osm"
-                    android:textSize="11sp"
-                    app:strokeColor="@color/surface_border" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSatelit"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="36dp"
-                    android:layout_weight="1"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:paddingHorizontal="4dp"
-                    android:text="@string/layer_satelit"
-                    android:textSize="11sp"
-                    app:strokeColor="@color/surface_border" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnVector"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="34dp"
                     android:layout_weight="1"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:paddingHorizontal="4dp"
                     android:text="@string/layer_vmt_vector"
                     android:textSize="11sp"
                     app:strokeColor="@color/surface_border" />
@@ -158,12 +132,58 @@
                     android:id="@+id/btnRaster"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="36dp"
+                    android:layout_height="34dp"
                     android:layout_weight="1"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"
-                    android:paddingHorizontal="4dp"
                     android:text="@string/layer_vmt_raster"
+                    android:textSize="11sp"
+                    app:strokeColor="@color/surface_border" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <!-- Peta Dasar Dunia: OSM / Satelit / Polos -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/toggleBasemap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                app:checkedButton="@id/btnOsm"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOsm"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/basemap_osm"
+                    android:textSize="11sp"
+                    app:strokeColor="@color/surface_border" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSatelit"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/basemap_satelit"
+                    android:textSize="11sp"
+                    app:strokeColor="@color/surface_border" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPolos"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:text="@string/basemap_polos"
                     android:textSize="11sp"
                     app:strokeColor="@color/surface_border" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -179,7 +199,7 @@
         android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
         android:layout_marginBottom="12dp"
-        app:cardBackgroundColor="@color/surface_dark"
+        app:cardBackgroundColor="@color/surface_glass"
         app:cardCornerRadius="22dp"
         app:cardElevation="10dp"
         app:strokeColor="@color/surface_border"
@@ -197,8 +217,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/label_origin"
+                app:boxBackgroundColor="@color/surface_solid"
                 app:boxStrokeColor="@color/surface_border"
-                app:hintTextColor="@color/accent_green">
+                app:hintTextColor="@color/pin_origin">
 
                 <AutoCompleteTextView
                     android:id="@+id/dropdownOrigin"
@@ -216,8 +237,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:hint="@string/label_destination"
+                app:boxBackgroundColor="@color/surface_solid"
                 app:boxStrokeColor="@color/surface_border"
-                app:hintTextColor="@color/accent_red">
+                app:hintTextColor="@color/pin_dest">
 
                 <AutoCompleteTextView
                     android:id="@+id/dropdownDestination"
@@ -239,7 +261,7 @@
                     android:id="@+id/btnSwap"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="38dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:insetTop="0dp"
@@ -252,7 +274,7 @@
                     android:id="@+id/btnReset"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
-                    android:layout_height="40dp"
+                    android:layout_height="38dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:insetTop="0dp"
@@ -276,8 +298,8 @@
                     android:id="@+id/tvDistanceTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/accent_cyan"
-                    android:textSize="16sp"
+                    android:textColor="@color/accent_primary"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -289,14 +311,24 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
+            <!-- Legend + Hint -->
+            <TextView
+                android:id="@+id/tvLegend"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="■ Gedung  — Jalan  — Kanopi  ● Asal (Hijau)  ● Tujuan (Biru)"
+                android:textColor="@color/text_secondary"
+                android:textSize="10.5sp" />
+
             <TextView
                 android:id="@+id/tvHint"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="3dp"
                 android:text="@string/tap_hint"
                 android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+                android:textSize="10.5sp" />
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 

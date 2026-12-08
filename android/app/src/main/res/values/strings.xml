@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ULBI Route</string>
-    <string name="subtitle">Rute Kampus ULBI · MapLibre Native</string>
+    <string name="subtitle">Kampus ULBI · 3D Globe &amp; VMT</string>
     <string name="label_origin">Titik Berangkat</string>
     <string name="label_destination">Titik Tujuan</string>
-    <string name="hint_select_building">Pilih gedung atau fasilitas...</string>
     <string name="btn_swap">Tukar</string>
     <string name="btn_reset">Reset</string>
     <string name="btn_focus_ulbi">ULBI</string>
     <string name="btn_globe">Globe</string>
     <string name="btn_theme_light">Terang</string>
     <string name="btn_theme_dark">Gelap</string>
-    <string name="layer_vmt_vector">Vector</string>
-    <string name="layer_vmt_raster">Raster</string>
-    <string name="layer_osm">OSM</string>
-    <string name="layer_satelit">Satelit</string>
-    <string name="tap_hint">Ketuk peta untuk menaruh pin asal / tujuan, atau pilih gedung di atas.</string>
+    <string name="layer_vmt_vector">Vector .pbf</string>
+    <string name="layer_vmt_raster">Raster .png</string>
+    <string name="basemap_osm">OSM</string>
+    <string name="basemap_satelit">Satelit</string>
+    <string name="basemap_polos">Polos</string>
+    <string name="tap_hint">Geser/zoom peta untuk menyembunyikan panel · Ketuk peta untuk tampilkan atau taruh pin.</string>
 </resources>
